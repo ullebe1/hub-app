@@ -234,13 +234,13 @@
   }
   .content {
     overflow-x: clip; /* nichts darf die Seite breiter machen als den Bildschirm */
-    max-width: 960px;
     margin: 0 auto;
     padding: calc(var(--nav-height) + var(--space-4) + env(safe-area-inset-top)) var(--space-3)
       calc(var(--space-5) + env(safe-area-inset-bottom));
   }
   @media (min-width: 900px) and (pointer: fine) {
     .content {
+      max-width: 960px;
       margin-left: 16.25rem;
       padding: calc(var(--nav-height) + var(--space-4)) var(--space-5) var(--space-5);
     }
