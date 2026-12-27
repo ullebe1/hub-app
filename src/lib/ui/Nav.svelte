@@ -1,7 +1,7 @@
 <!--
   Navigation nach dem Vorbild des Hubs: oben eine Leiste mit Menü-Knopf und Seitentitel,
-  links ein Menü mit Abschnitten (schiebt sich auf schmalen Bildschirmen herein, ist auf
-  breiten dauerhaft sichtbar). Wird komplett aus der Modul-Registry erzeugt.
+  links ein Menü mit Abschnitten (schiebt sich auf Telefonen und Tablets herein, ist auf
+  Desktop-Geräten dauerhaft sichtbar). Wird komplett aus der Modul-Registry erzeugt.
 -->
 <script lang="ts">
   import { getEvent } from "$lib/config/events";
@@ -29,12 +29,13 @@
   let open = $state(false);
   let menuBtn: HTMLButtonElement | undefined = $state();
   let menuEl: HTMLElement | undefined = $state();
-  const narrow = () => matchMedia("(max-width: 899px)").matches;
-  /** Schmaler Bildschirm (Menü schiebt sich herein) – für das Zurücksetzen der Kacheln */
-  let narrowNow = $state(narrow());
+  const desktopMenu = "(min-width: 900px) and (pointer: fine)";
+  const collapsible = () => !matchMedia(desktopMenu).matches;
+  /** Einklappbares Menü (Telefon und Tablet) – für das Zurücksetzen der Kacheln */
+  let collapsibleNow = $state(collapsible());
   $effect(() => {
-    const mq = matchMedia("(max-width: 899px)");
-    const on = () => (narrowNow = mq.matches);
+    const mq = matchMedia(desktopMenu);
+    const on = () => (collapsibleNow = !mq.matches);
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   });
@@ -94,8 +95,12 @@
   // Barrierefreiheit: Bei offenem Menü ist der Rest der Seite inaktiv (inert),
   // der Fokus springt ins Menü und beim Schließen zurück auf den Menü-Knopf.
   $effect(() => {
-    if (!narrow()) return;
     const main = document.getElementById("main");
+    if (!collapsibleNow) {
+      open = false;
+      main?.removeAttribute("inert");
+      return;
+    }
     if (open) {
       main?.setAttribute("inert", "");
       tick().then(() => menuEl?.querySelector<HTMLElement>("a, button")?.focus());
@@ -156,7 +161,7 @@
       {/snippet}
     </HubLogo>
   </a>
-  <div class="hub-tiles"><HubTiles onaction={() => (open = false)} visible={open || !narrowNow} /></div>
+  <div class="hub-tiles"><HubTiles onaction={() => (open = false)} visible={open || !collapsibleNow} /></div>
   {#each sections as s (s.id)}
     <p class="category">{t(s.title)}</p>
     <ul>
@@ -334,8 +339,8 @@
     opacity: 0.6;
   }
 
-  /* Breit: Menü dauerhaft links, kein Menü-Knopf */
-  @media (min-width: 900px) {
+  /* Desktop: Menü dauerhaft links, kein Menü-Knopf */
+  @media (min-width: 900px) and (pointer: fine) {
     .menu {
       top: 0;
       transform: none;
